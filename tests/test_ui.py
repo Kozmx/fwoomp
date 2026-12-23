@@ -120,9 +120,10 @@ def test_import_undo_and_help(page, studio, tmp_path):
     page.wait_for_selector("#help[open]")
 
 
-def test_freesound_asks_for_a_key(page):
+def test_online_tabs(page):
     visit(page)
     page.click(".sources button:nth-child(2)")
+    page.click("text=Add API key")
     page.wait_for_selector(".keyForm")
     page.click(".sources button:nth-child(3)")
     page.wait_for_selector("text=Build file index")

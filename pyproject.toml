@@ -19,9 +19,10 @@ classifiers = [
   "Topic :: Games/Entertainment",
   "Topic :: Multimedia :: Sound/Audio :: Editors",
 ]
-dependencies = ["flask>=3.0", "numpy>=1.24", "scipy>=1.10", "soundfile>=0.12.1", "soxr>=0.3.7"]
+dependencies = ["beautifulsoup4>=4.12", "flask>=3.0", "numpy>=1.24", "scipy>=1.10", "soundfile>=0.12.1", "soxr>=0.3.7"]
 
 [project.optional-dependencies]
+desktop = ["pywebview>=5.3"]
 dev = ["pytest>=8", "ruff>=0.6", "playwright>=1.45"]
 
 [project.scripts]

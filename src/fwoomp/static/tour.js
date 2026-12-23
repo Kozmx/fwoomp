@@ -1,17 +1,24 @@
 // Hands-on tutorial. Each step waits for the real action, and Next always works too.
-const TUTORIAL = 'Tutorial/Treasure Pickup'
+// The rifle needs a connection on first launch, so the synthesized project is the fallback.
+const TUTORIALS = ['Demo/Breakwater Rifle', 'Tutorial/Treasure Pickup']
+const bodyLayer = () => p.tracks.find(t => ['Core', 'Body'].includes(t.label)) || p.tracks[0]
 const trackSum = key => p.tracks.reduce((n, t) => n + (+t[key] || 0), 0)
 const TOUR = [
   {
     at: '#play',
     title: 'Hear it first',
-    text: 'This treasure pickup is six small sounds stacked on a timeline. Press Play, or tap Space.',
+    text: () =>
+      `This ${p.name === TUTORIALS[0] ? 'rifle shot' : 'sound'} is ${p.tracks.length} small sounds stacked on a timeline. Press Play, or tap Space.`,
     done: () => playing,
   },
   {
-    at: '#lanes .lane:nth-child(3) .strip',
+    at: () =>
+      document.querySelectorAll('.strip')[
+        lanes.findIndex(ids => ids.includes(p.tracks.indexOf(bodyLayer())))
+      ],
     title: 'What does a layer do?',
-    text: 'Mute “Body” with its M button and play again. The pickup loses its weight. If muting a layer changes nothing, delete it.',
+    text: () =>
+      `Mute “${bodyLayer()?.label}” with its M button and play again. The sound loses its punch. If muting a layer changes nothing, delete it.`,
     done: s => p.tracks.some((t, i) => t.mute !== s.tracks[i]?.mute),
   },
   {
@@ -57,11 +64,11 @@ let tourStep = -1,
   tourTimer
 
 function maybeStartTour() {
-  if (!localStorage.getItem('fwoomp_tour') && p?.name === TUTORIAL) startTour()
+  if (!localStorage.getItem('fwoomp_tour') && TUTORIALS.includes(p?.name)) startTour()
 }
 async function startTour(open = false) {
-  if (open && p.name !== TUTORIAL && projData.projects.includes(TUTORIAL))
-    await save({ open: TUTORIAL }, false)
+  let lesson = TUTORIALS.find(n => projData.projects.includes(n))
+  if (open && lesson && !TUTORIALS.includes(p.name)) await save({ open: lesson }, false)
   if (site !== 'Local') switchTo('Local')
   showStep(0)
 }
@@ -91,7 +98,7 @@ function showStep(i) {
   tourBox.replaceChildren(
     el('small', 'tourCount', `${i + 1} of ${TOUR.length}`),
     el('b', '', step.title),
-    el('p', '', step.text),
+    el('p', '', typeof step.text === 'function' ? step.text() : step.text),
     row,
   )
   tourBox.classList.remove('done')
@@ -107,7 +114,8 @@ function showStep(i) {
   }, 200)
 }
 function placeTour() {
-  let target = document.querySelector(TOUR[tourStep].at)
+  let at = TOUR[tourStep].at,
+    target = typeof at === 'function' ? at() : document.querySelector(at)
   // Modal dialogs cover the page, so step aside until they close.
   let covered = !target || !!document.querySelector('dialog[open]')
   tourRing.hidden = covered

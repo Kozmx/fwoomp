@@ -49,4 +49,4 @@ with sync_playwright() as pw:
 big = Image.open(here / "icon-1024.png")
 for size in (512, 64):
     big.resize((size, size), Image.LANCZOS).save(here / f"icon-{size}.png")
-big.save(here / "fwoomp.ico", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])
+big.save(here.parent / "src/fwoomp/static/fwoomp.ico", sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)])

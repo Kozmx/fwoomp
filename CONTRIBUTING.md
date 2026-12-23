@@ -21,6 +21,8 @@ Set `FWOOMP_BROWSER=chrome` to run the browser tests with an installed Chrome.
 | `src/fwoomp/sources.py` | Freesound API and GameSounds index |
 | `src/fwoomp/credits.py` | Source and license tracking |
 | `src/fwoomp/mcp.py`, `analysis.py` | Tools and measurements for AI assistants |
+| `src/fwoomp/starter.py`, `demo.py` | First-launch sounds and projects |
+| `src/fwoomp/desktop.py`, `packaging/` | App window, Windows build and installer |
 | `src/fwoomp/server.py`, `cli.py` | Thin layers over the modules above |
 | `src/fwoomp/static/` | The editor: plain JavaScript, no build step |
 
@@ -30,13 +32,17 @@ Set `FWOOMP_BROWSER=chrome` to run the browser tests with an installed Chrome.
 
 - Never commit audio you did not make. The starter pack is synthesized for that reason.
 - If you change how things sound, say so and describe what you listened to.
-- Online sources must be used the way their owners allow. Scraping Freesound pages is not.
+- Online sources: prefer official APIs. The Freesound page reader is a stopgap for people without a key. Do not extend it, and never add bulk or background requests.
 - Format JavaScript with `npx prettier --no-semi --single-quote --print-width 110 --arrow-parens avoid`.
+
+## Releasing
+
+Set the version in `src/fwoomp/__init__.py`, update CHANGELOG.md, then push a tag such as `v1.0.1`. GitHub Actions builds the Windows installer and publishes the release.
 
 ## Ideas worth building
 
 - Linked library folders outside the workspace
-- A one-file Windows and macOS download
+- A macOS app bundle, and code signing for Windows
 - Reverb and a simple compressor
 - Automation curves for pitch and level
 - A Unity package that imports a set as an Audio Random Container

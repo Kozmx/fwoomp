@@ -12,7 +12,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from . import __version__, credits, exporter
+from . import __version__, credits, desktop, exporter
 from .analysis import analyze
 from .server import PORT, create_app
 from .store import Studio, StudioError, default_home
@@ -87,12 +87,17 @@ def start_server(home, port):
 
 def serve(args):
     url = f"http://127.0.0.1:{args.port}/"
-    if running(args.port):
+    native = desktop.available() and not args.no_browser and not args.browser
+    home = Path(args.home or default_home()).expanduser().resolve()
+    server = None if running(args.port) else start_server(home, args.port)
+    if native:
+        desktop.open_app(url, server, home / "cache" / "window")
+        return
+    if not server:
         print("Fwoomp is already running at", url)
         if not args.no_browser:
             open_window(url)
         return
-    server = start_server(args.home, args.port)
     print(f"Fwoomp {__version__} is running at {url}\nPress Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         threading.Timer(0.3, open_window, [url]).start()
@@ -100,6 +105,16 @@ def serve(args):
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+
+
+def app():
+    """Entry point of the windowed build."""
+    try:
+        serve(parser().parse_args())
+        return 0
+    except Exception as e:
+        desktop.alert(f"Fwoomp could not start.\n\n{e}")
+        return 1
 
 
 def command(args):
@@ -143,6 +158,7 @@ def parser():
     p.add_argument("--home", default=None, help=f"workspace folder (default: {default_home()})")
     p.add_argument("--port", type=int, default=PORT)
     p.add_argument("--no-browser", action="store_true", help="start the server without opening a window")
+    p.add_argument("--browser", action="store_true", help="use a browser window instead of the app window")
     sub = p.add_subparsers(dest="cmd")
     sub.add_parser("mcp", help="run as an MCP server for AI assistants")
     sub.add_parser("state", help="print the project open in the editor")

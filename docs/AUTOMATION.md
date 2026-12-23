@@ -87,4 +87,5 @@ Each project uses the settings it was last exported with. Flags such as `--forma
 | Workspace folder | `--home` or `FWOOMP_HOME` |
 | Port | `--port`, default 48731 |
 | Freesound key | In the app, or `FREESOUND_API_KEY` |
-| Browser window | `--no-browser` starts only the server |
+| Window | `--browser` uses your browser, `--no-browser` starts only the server |
+| No first-launch download | `FWOOMP_OFFLINE=1` |

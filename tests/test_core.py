@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import socket
@@ -272,8 +273,6 @@ def test_errors_are_json(client):
 
 def test_freesound_uses_the_official_api(studio, monkeypatch):
     online, calls = sources.Online(studio), []
-    with pytest.raises(StudioError, match="API key"):
-        online.search({"site": "Freesound", "q": "splash"})
     studio.set_config(freesound_key="secret")
 
     def call(params, key=None):
@@ -307,6 +306,47 @@ def test_freesound_uses_the_official_api(studio, monkeypatch):
     done = online.add(r["items"][0]["key"], studio.state()["rev"])
     assert done["src"].startswith("Freesound/Splash")
     assert credits.lookup(studio, done["src"])["author"] == "sam"
+
+
+PAGE = """<title>Search</title><div class="bw-search__result">
+<div class="bw-player" data-sound-id="7" data-username="sam" data-title="Creak.wav" data-duration="1.5"
+ data-mp3="https://cdn.freesound.org/previews/0/7_1-lq.mp3"></div><i title="License: Creative Commons 0"></i></div>
+<a href="/search/?q=x&page=2">2</a>"""
+
+
+def test_freesound_without_a_key_reads_the_search_page(studio, monkeypatch):
+    urls = []
+
+    def fetch(url, **k):
+        urls.append(url)
+        return io.BytesIO(PAGE.encode())
+
+    monkeypatch.setattr(sources, "fetch", fetch)
+    r = sources.Online(studio).search({"site": "Freesound", "q": "x", "filters": {"license": "cc0", "format": "wav"}})
+    item = r["items"][0]
+    assert r["more"] and len(urls) == 1 and "Creative+Commons+0" in urls[0]
+    assert (item["license"], item["author"], item["seconds"]) == ("CC0", "sam", 1.5)
+    assert item["download"].endswith("7_1-hq.ogg")
+
+
+def test_remote_slice_matches_the_file(studio, monkeypatch):
+    raw = (studio.library / "tone.wav").read_bytes()
+    chunk = staticmethod(lambda url, start, size: (raw[start : start + size], len(raw)))
+    monkeypatch.setattr(sources.Durations, "chunk", chunk)
+    x, rate = sources.read_slice("https://example", 0.25, 0.1)
+    full, _ = sf.read(studio.library / "tone.wav", always_2d=True)
+    assert rate == 48000 and np.array_equal(x, full[12000:16800])
+
+
+def test_demo_recipe_is_complete(studio, monkeypatch):
+    noise = np.random.default_rng(1).normal(size=(9600, 2)) * 0.1
+    monkeypatch.setattr(starter.demo, "read_slice", lambda *a: (noise, 48000))
+    monkeypatch.delenv("FWOOMP_OFFLINE")
+    fresh = Studio(studio.home / "fresh")
+    assert starter.install(fresh)
+    assert fresh.state()["name"] == starter.demo.NAME
+    assert not fresh.missing(fresh.state())
+    assert "Sonniss" in credits.as_text(credits.collect(fresh, [fresh.state()]))
 
 
 def test_downloads_only_from_known_hosts():

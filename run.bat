@@ -8,7 +8,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-.venv\Scripts\python -m pip install --quiet -e .
+.venv\Scripts\python -m pip install --quiet -e ".[desktop]"
 if errorlevel 1 (
   echo The install failed. The message above says why.
   pause

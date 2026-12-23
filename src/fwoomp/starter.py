@@ -1,10 +1,15 @@
 """A small CC0 sound pack and a tutorial project, synthesized on first launch."""
 
+import os
+import struct
+
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt
 
+from . import demo
 from .dsp import RATE
+from .store import StudioError
 
 PACK = "Fwoomp Starter"
 TUTORIAL = "Tutorial/Treasure Pickup"
@@ -71,6 +76,13 @@ def install(studio):
         return False
     build_pack(studio.library / PACK)
     studio.scan()
-    state = studio.state()
-    studio.commit({**tutorial_project(), "rev": state["rev"]})
+    studio.commit({**tutorial_project(), "rev": studio.state()["rev"]})
+    if not os.environ.get("FWOOMP_OFFLINE"):
+        try:
+            demo.build_pack(studio.library / demo.PACK)
+            studio.scan()
+            studio.commit({**demo.PROJECT, "rev": studio.state()["rev"]})
+        except (OSError, ValueError, StudioError, struct.error) as e:
+            # No connection is fine: the synthesized tutorial project stays open instead.
+            print("Skipped the rifle demo:", e)
     return True

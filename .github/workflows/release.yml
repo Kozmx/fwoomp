@@ -1,0 +1,42 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ".[dev,desktop]" pyinstaller
+      - name: The tag must match the package version
+        run: test "v$(python -c 'import fwoomp; print(fwoomp.__version__)')" = "$GITHUB_REF_NAME"
+      - run: python -m pytest -m "not ui"
+      - run: python -m PyInstaller --noconfirm packaging/fwoomp.spec
+      - name: The built program must start
+        run: dist/Fwoomp/fwoomp-cli.exe --home "$RUNNER_TEMP/ws" projects
+      - run: choco install innosetup -y --no-progress
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$($env:GITHUB_REF_NAME.TrimStart('v'))" packaging\installer.iss
+          Compress-Archive dist\Fwoomp "dist\$($env:GITHUB_REF_NAME.Replace('v','Fwoomp-'))-Portable.zip"
+      - name: Publish
+        run: |
+          python - <<'PY' > notes.md
+          import re
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          print(re.split(r"^## .*$", text, flags=re.M)[1].strip())
+          print("\n**Windows:** run the Setup file. It is not code-signed yet, so SmartScreen may ask you to choose More info, then Run anyway.")
+          print("\n**macOS and Linux:** see the install steps in the README.")
+          PY
+          gh release create "$GITHUB_REF_NAME" dist/*-Setup.exe dist/*-Portable.zip --title "Fwoomp ${GITHUB_REF_NAME#v}" --notes-file notes.md

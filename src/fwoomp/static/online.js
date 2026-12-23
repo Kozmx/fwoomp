@@ -325,8 +325,12 @@ function switchTo(name) {
     site === 'Freesound'
       ? 'High quality previews · CC BY-NC is not for commercial games'
       : 'Original files · Check the source license'
+  if (site === 'Freesound' && !settings.freesound)
+    hint.append(
+      ' · ',
+      button('Add API key', () => freesoundForm(), 'linkish'),
+    )
   if (site === 'GameSounds') searchOnline(1)
-  else if (!settings.freesound) freesoundForm()
   else $('count').textContent = 'Enter a search term and press Enter.'
 }
 function freesoundForm(message = '') {
@@ -334,7 +338,7 @@ function freesoundForm(message = '') {
     intro = el(
       'p',
       '',
-      'Freesound needs a free API key. Sign in, apply for one, then paste it here. It stays on this computer.',
+      'Searching works without a key for now. Freesound prefers apps to use a free API key, and it is more reliable. It stays on this computer.',
     ),
     link = el('a', '', 'Get a key at freesound.org ↗'),
     input = el('input'),
@@ -355,6 +359,7 @@ function freesoundForm(message = '') {
       await send('settings/freesound', { key: input.value })
       settings.freesound = true
       if (site !== 'Freesound') return
+      switchTo('Freesound')
       $('items').replaceChildren()
       $('count').textContent = 'Key saved. Enter a search term and press Enter.'
       $('query').focus()

@@ -4,7 +4,7 @@ Fwoomp is a free sound effect studio for indie developers. Stack a few recording
 
 It runs on your own computer and needs no account. It also works with AI assistants: Claude Code, Codex, Cursor or any other MCP client can build and edit sounds in the editor you have open.
 
-![The Fwoomp editor with a treasure pickup built from six layers](docs/images/editor.png)
+![The Fwoomp editor with a rifle shot built from 15 layers](docs/images/editor.png)
 
 ## Work with your AI assistant
 
@@ -22,6 +22,8 @@ For Cursor and other MCP clients:
 ```json
 { "mcpServers": { "fwoomp": { "command": "fwoomp", "args": ["mcp"] } } }
 ```
+
+If you used the Windows installer, replace the `fwoomp` command with the full path to `fwoomp-cli.exe`, normally `%LOCALAPPDATA%\Programs\Fwoomp\fwoomp-cli.exe`.
 
 - **Real recordings, not generated audio.** The assistant arranges sounds from your library, so you still know the source and license of each one.
 - **It can check its own work.** Fwoomp measures loudness, timing and frequency balance for every layer, so the assistant can catch late hits, clashing layers and mono problems.
@@ -42,18 +44,26 @@ You also get trimming, fades with adjustable curves, pitch, pan, echo, a paramet
 
 ## Install
 
-You need [Python 3.10 or newer](https://www.python.org/downloads/).
+### Windows
 
-**Easiest:** download this repository, then double-click `run.bat` on Windows or run `./run.sh` on macOS and Linux.
+Download **[Fwoomp Setup](https://github.com/Kozmx/fwoomp/releases/latest)** and run it. You do not need Python. The installer is not code-signed yet, so Windows may show a SmartScreen warning: choose **More info → Run anyway**.
 
-**With [uv](https://docs.astral.sh/uv/) or pipx:**
+### macOS, Linux, or from source
+
+You need [Python 3.10 or newer](https://www.python.org/downloads/). Download this repository and run `./run.sh` (or `run.bat` on Windows). With [uv](https://docs.astral.sh/uv/):
 
 ```sh
-uv tool install git+https://github.com/Kozmx/fwoomp
+uv tool install "fwoomp[desktop] @ git+https://github.com/Kozmx/fwoomp"
 fwoomp
 ```
 
-The first launch creates a workspace at `~/Fwoomp` with 32 free starter sounds and a six-step tutorial that runs inside the editor. Use `fwoomp --home "D:/MyGame/Sound"` to keep a workspace somewhere else.
+`[desktop]` gives Fwoomp its own window. Without it, or with `fwoomp --browser`, it opens in your browser.
+
+### First launch
+
+Fwoomp opens a rifle shot built from 15 layers and a short tutorial that uses it. It fetches about 1.5 MB of recordings from gamesounds.xyz for this. If you are offline, a synthesized treasure pickup opens instead. Set `FWOOMP_OFFLINE=1` to skip the download.
+
+Your workspace is the `Fwoomp` folder in your home directory. Use `fwoomp --home "D:/MyGame/Sound"` to keep one somewhere else.
 
 ## Learn it
 
@@ -68,12 +78,16 @@ The first launch creates a workspace at `~/Fwoomp` with 32 free starter sounds a
 | Source | What you get | Setup |
 | --- | --- | --- |
 | Your files | WAV, OGG, FLAC or MP3. Drop them anywhere in the window. | None |
-| [Freesound](https://freesound.org) | High quality previews, with author and license saved | A free [API key](https://freesound.org/apiv2/apply/) |
+| [Freesound](https://freesound.org) | High quality previews, with author and license saved | None, but a free [API key](https://freesound.org/apiv2/apply/) is recommended |
 | [GameSounds](https://gamesounds.xyz) | Original files from the Sonniss GDC and Kenney collections | Build the file index once |
 
-Licenses belong to each sound, not to Fwoomp. Most libraries let you ship sounds inside a game but not share the raw files, so keep your `Library` folder out of public repositories. The Freesound API is free for noncommercial use of the API itself. See [their terms](https://freesound.org/docs/api/terms_of_use.html).
+Licenses belong to each sound, not to Fwoomp. Most libraries let you ship sounds inside a game but not share the raw files, so keep your `Library` folder out of public repositories.
+
+Without a key, Fwoomp reads Freesound's public search page when you search. Freesound asks apps to use its API instead, so this route is temporary and may stop working. Add a key for regular use, and see [their API terms](https://freesound.org/docs/api/terms_of_use.html).
 
 ## Command line
+
+The Windows installer includes the same commands as `fwoomp-cli.exe`.
 
 ```sh
 fwoomp projects                                  # list your sounds
@@ -95,4 +109,4 @@ Projects are plain JSON, and a running editor picks up outside changes at once. 
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and the code layout.
 
-Fwoomp is released under the [MIT license](LICENSE). The starter sounds are CC0.
+Fwoomp is released under the [MIT license](LICENSE). The starter sounds are CC0. The rifle's layers come from the [Sonniss GDC bundles](https://sonniss.com/gameaudiogdc) and keep their own license, so they are downloaded rather than included here.

@@ -1,6 +1,7 @@
 """Online sound sources: the official Freesound API and the GameSounds file index."""
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -17,6 +18,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from uuid import uuid4
 
 import soundfile as sf
+from bs4 import BeautifulSoup
 
 from . import __version__
 from .credits import license_name
@@ -44,7 +46,11 @@ def fetch(url, headers=None, timeout=20):
 
 
 class Freesound:
-    """https://freesound.org/docs/api/ - every user brings their own free API key."""
+    """Uses the official API when the user has a key, and the public search page otherwise.
+
+    The page route is a stopgap: Freesound asks automated clients to use the API, so it
+    only ever runs for a search or an add the user just made, one request at a time.
+    """
 
     LICENSES = {
         "cc0": 'license:"Creative Commons 0"',
@@ -58,6 +64,13 @@ class Freesound:
         "new": "created_desc",
         "popular": "downloads_desc",
         "rating": "rating_desc",
+    }
+    PAGE_SORTS = {
+        "short": "Duration (shortest first)",
+        "long": "Duration (longest first)",
+        "new": "Date added (newest first)",
+        "popular": "Downloads (most first)",
+        "rating": "Rating (highest first)",
     }
 
     def __init__(self, studio):
@@ -80,25 +93,15 @@ class Freesound:
 
     def search(self, query, page, opts):
         if not self.key():
-            raise StudioError("Add your Freesound API key first.", 401)
-        terms = []
-        if opts.get("license") in self.LICENSES:
-            terms.append(self.LICENSES[opts["license"]])
-        if opts.get("channels") in ("1", "2"):
-            terms.append("channels:" + opts["channels"])
-        if opts.get("format") in ("wav", "flac", "ogg", "mp3"):
-            terms.append("type:" + opts["format"])
-        lo, hi = duration_range(opts)
-        if lo or hi is not None:
-            terms.append(f"duration:[{lo} TO {'*' if hi is None else hi}]")
+            return self.search_page(query, page, opts)
         params = {
             "query": query,
             "page": page,
             "page_size": 30,
             "fields": "id,name,username,duration,license,url,previews",
         }
-        if terms:
-            params["filter"] = " ".join(terms)
+        if terms := self.terms(opts):
+            params["filter"] = terms
         if opts.get("sort") in self.SORTS:
             params["sort"] = self.SORTS[opts["sort"]]
         data = self.call(params)
@@ -118,6 +121,55 @@ class Freesound:
             for s in data["results"]
         ]
         return items, bool(data.get("next")), {"total": data.get("count", len(items))}
+
+    def terms(self, opts):
+        terms = []
+        if opts.get("license") in self.LICENSES:
+            terms.append(self.LICENSES[opts["license"]])
+        if opts.get("channels") in ("1", "2"):
+            terms.append("channels:" + opts["channels"])
+        if opts.get("format") in ("wav", "flac", "ogg", "mp3"):
+            terms.append(f'type:"{opts["format"]}"')
+        lo, hi = duration_range(opts)
+        if lo or hi is not None:
+            terms.append(f"duration:[{lo} TO {'*' if hi is None else hi}]")
+        return " ".join(terms)
+
+    def search_page(self, query, page, opts):
+        params = {"q": query, "page": page}
+        if terms := self.terms(opts):
+            params["f"] = terms
+        if opts.get("sort") in self.PAGE_SORTS:
+            params["s"] = self.PAGE_SORTS[opts["sort"]]
+        with fetch("https://freesound.org/search/?" + urlencode(params)) as r:
+            soup = BeautifulSoup(r.read(4_000_000), "html.parser")
+        items = [self.page_item(player) for player in soup.select(".bw-player[data-sound-id]")]
+        if not items and "Search" not in (soup.title.text if soup.title else ""):
+            raise ValueError("Unexpected page")
+        following = re.compile(rf"[?&]page={page + 1}(&|#|$)")
+        more = any(following.search(a["href"]) for a in soup.select('a[href*="page="]'))
+        return items, more, {}
+
+    @staticmethod
+    def page_item(player):
+        a = player.attrs
+        result = player.find_parent(class_="bw-search__result")
+        tag = result.select_one('[title^="License:"]') if result else None
+        name = tag["title"].partition(":")[2].strip() if tag else ""
+        names = {"Creative Commons 0": "CC0", "Attribution": "CC BY", "Attribution NonCommercial": "CC BY-NC"}
+        user, sid = a["data-username"], a["data-sound-id"]
+        # The page links the small preview. The better one sits next to it, as Ogg too.
+        best = re.sub(r"-[lh]q\.(mp3|ogg)$", "-hq.ogg", a["data-mp3"])
+        return {
+            "site": "Freesound",
+            "title": a["data-title"],
+            "author": user,
+            "seconds": float(a["data-duration"]),
+            "license": names.get(name, name or "Check license"),
+            "source": f"https://freesound.org/people/{quote(user, safe='')}/sounds/{sid}/",
+            "url": a["data-mp3"],
+            "download": best,
+        }
 
 
 class Links(HTMLParser):
@@ -311,6 +363,30 @@ class Durations:
             if pos >= total:
                 break
         raise ValueError("No duration")
+
+
+def read_slice(url, start, seconds):
+    """Decode part of a remote WAV without downloading the rest. Returns audio and its rate."""
+    head, total = Durations.chunk(url, 0, 8192)
+    if head[8:12] != b"WAVE":
+        raise ValueError("Not WAV")
+    pos, fmt = 12, None
+    for _ in range(64):
+        part = head[pos : pos + 128] if pos + 128 <= len(head) else Durations.chunk(url, pos, 128)[0]
+        tag, size = struct.unpack_from("<4sI", part)
+        if tag == b"fmt ":
+            fmt = part[: 8 + size]
+        if tag == b"data" and fmt:
+            rate, _, block = struct.unpack_from("<IIH", fmt, 12)
+            first = pos + 8 + round(start * rate) * block
+            length = min(round(seconds * rate) * block, total - first)
+            data = Durations.chunk(url, first, length)[0]
+            body = b"WAVE" + fmt + struct.pack("<4sI", b"data", len(data)) + data
+            return sf.read(io.BytesIO(struct.pack("<4sI", b"RIFF", len(body)) + body), always_2d=True)
+        pos += 8 + size + size % 2
+        if pos >= total:
+            break
+    raise ValueError("No audio data")
 
 
 def duration_range(opts):
