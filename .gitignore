@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# A workspace kept inside the repo must never be committed: it holds licensed
+# audio and possibly an API key.
+/Library/
+/Projects/
+/Exports/
+/History/
+/cache/
+/current.json
+/config.json

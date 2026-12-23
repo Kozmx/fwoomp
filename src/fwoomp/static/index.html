@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Fwoomp</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/timeline.css">
+<link rel="stylesheet" href="/static/eq.css">
+<link rel="stylesheet" href="/static/projects.css">
+<link rel="stylesheet" href="/static/extras.css">
+</head>
+<body>
+<header>
+  <img class="logo" src="/static/icon.svg" alt="" width="34" height="34"><strong>fwoomp</strong>
+  <div class="gap"></div>
+  <div id="projWrap"><button id="projBtn" title="Switch project · Ctrl+P"><span class="pIcon">📁</span><span class="pPath"><span class="pName">Loading…</span></span><span class="pCount"></span><span class="pCaret">▾</span></button></div>
+  <button onclick="create(false)">＋ New</button>
+  <button onclick="create(true)">Save as</button>
+  <div class="gap"></div>
+  <button onclick="startTour(true)" title="Guided tutorial">Tutorial</button>
+  <button class="act" id="exportBtn" onclick="openExport()" title="Variations, loops, formats · Ctrl+E">↓ Export</button>
+</header>
+<main>
+  <aside id="left">
+    <h3>Sound library</h3>
+    <input id="query" class="wide" placeholder="Search sounds…" oninput="list()">
+    <details id="packs" class="wide"></details>
+    <small id="count"></small>
+    <div id="items"></div>
+    <div class="tools">
+      <button onclick="pickFiles()" title="Or drop audio files anywhere in this window">Import…</button>
+      <button onclick="send('folder',{})">Open folder</button>
+      <button onclick="library(true)" title="Rescan the library folder">Refresh</button>
+    </div>
+  </aside>
+  <section id="editor">
+    <div id="transport">
+      <button id="home" title="Go to start · Home" onclick="stop();seek(0)">|◀</button>
+      <button class="act" id="play" onclick="play()">▶ Play</button>
+      <button title="Stop · Esc" onclick="stop()">■</button>
+      <button id="loop" title="Loop · L" onclick="toggleLoop()">↻</button>
+      <span id="clock" title="Double-click to enter a time" ondblclick="goTime()">00:00.000</span><small id="total"></small>
+      <div class="gap"></div>
+      <canvas id="meter" width="110" height="18"></canvas>
+      <button id="back" title="Undo · Ctrl Z" onclick="undo()">↶</button>
+      <button id="forward" title="Redo · Ctrl Y" onclick="undo(true)">↷</button>
+    </div>
+    <div id="editbar">
+      <button id="split" title="Split at playhead · S" onclick="splitClip()">✂ Split</button>
+      <button onclick="duplicate()" title="Duplicate · Ctrl D">⧉</button>
+      <button onclick="removeClips()" title="Delete · Delete">Delete</button>
+      <button id="snap" class="on" title="Snap to grid and clip edges · G / Hold Alt to bypass" onclick="this.classList.toggle('on')">Snap</button>
+      <select id="grid" title="Grid spacing" onchange="paint()"><option value="0">Auto</option><option value=".001">1 ms</option><option value=".01">10 ms</option><option value=".05">50 ms</option><option value=".1">100 ms</option><option value=".5">500 ms</option><option value="1">1 s</option></select>
+      <button id="eqToggleBtn" title="Toggle Parametric EQ · E" onclick="toggleEqDrawer()">≋ EQ</button>
+      <div class="gap"></div>
+      <button onclick="zoom(.66)" title="Zoom out · −">−</button>
+      <button title="Zoom to selection · Z" onclick="focusSelected()">Focus</button>
+      <button onclick="fit()" title="Fit project · F">Fit</button>
+      <button onclick="zoom(1.5)" title="Zoom in · +">＋</button>
+      <button onclick="$('help').showModal()" title="Shortcuts · ?">?</button>
+    </div>
+    <div id="viewport"><div id="sheet"><div id="scale"><b id="layers"></b><canvas id="ticks"></canvas></div><div id="lanes"></div><div id="range"></div><div id="cursor"></div></div></div>
+    <div id="readout"><button id="extract" hidden title="Export selection" onclick="extractRange()">↓ Export range</button><span id="details"></span><div class="gap"></div><small id="resolution"></small><input id="height" type="range" min="53" max="175" value="80" title="Track height" oninput="resizeLanes()"></div>
+    <dialog id="help">
+      <h2>Shortcuts</h2>
+      <dl class="keys">
+        <dt>Space</dt><dd>Play or pause</dd><dt>L</dt><dd>Loop</dd>
+        <dt>Home</dt><dd>Go to start</dd><dt>Esc</dt><dd>Stop, clear selection</dd>
+        <dt>S</dt><dd>Split at playhead</dd><dt>M</dt><dd>Mute track</dd>
+        <dt>Delete</dt><dd>Remove clips</dd><dt>E</dt><dd>EQ</dd>
+        <dt>← →</dt><dd>Nudge 1 ms (Shift: 10 ms)</dd><dt>G</dt><dd>Snap on or off</dd>
+        <dt>Z / F</dt><dd>Zoom to clip / fit all</dd><dt>+ −</dt><dd>Zoom</dd>
+        <dt>Ctrl Z / Y</dt><dd>Undo / redo</dd><dt>Ctrl D</dt><dd>Duplicate</dd>
+        <dt>Ctrl C / V</dt><dd>Copy / paste at playhead</dd><dt>Ctrl A</dt><dd>Select all clips</dd>
+        <dt>Ctrl P</dt><dd>Projects</dd><dt>Ctrl E</dt><dd>Export</dd>
+        <dt>Ctrl wheel</dt><dd>Zoom</dd><dt>Shift wheel</dt><dd>Scroll sideways</dd>
+      </dl>
+      <p>Drag clip edges to trim. Top handles set fades and the round handle bends them. Hold Alt while dragging to ignore snapping. Drag on the ruler to select a range. Right-click almost anything for more.</p>
+      <div class="dlgBtns"><button onclick="$('help').close();startTour(true)">Start tutorial</button><button class="act" onclick="$('help').close()">Close</button></div>
+    </dialog>
+  </section>
+  <aside><h3>Clip settings</h3><div id="props"></div></aside>
+</main>
+<footer><span id="status">Connecting…</span><span id="note" role="status"></span><div class="gap"></div><span>48 kHz · Stereo</span></footer>
+<script src="/static/app.js"></script>
+<script src="/static/timeline.js"></script>
+<script src="/static/eq.js"></script>
+<script src="/static/projects.js"></script>
+<script src="/static/online.js"></script>
+<script src="/static/menus.js"></script>
+<script src="/static/import.js"></script>
+<script src="/static/export.js"></script>
+<script src="/static/tour.js"></script>
+<script src="/static/start.js"></script>
+</body>
+</html>

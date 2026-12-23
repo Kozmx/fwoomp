@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fwoomp"
+dynamic = ["version"]
+description = "Layer real sounds into game-ready SFX. A local-first sound effect studio for indie developers."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["sfx", "sound-effects", "gamedev", "game-audio", "foley", "godot", "unity", "unreal", "mcp", "ai-agents"]
+classifiers = [
+  "Environment :: Web Environment",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Games/Entertainment",
+  "Topic :: Multimedia :: Sound/Audio :: Editors",
+]
+dependencies = ["flask>=3.0", "numpy>=1.24", "scipy>=1.10", "soundfile>=0.12.1", "soxr>=0.3.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "playwright>=1.45"]
+
+[project.scripts]
+fwoomp = "fwoomp.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Kozmx/fwoomp"
+Issues = "https://github.com/Kozmx/fwoomp/issues"
+
+[tool.hatch.version]
+path = "src/fwoomp/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fwoomp"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = ["ui: drives the editor in a real browser"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B905", "E501"]

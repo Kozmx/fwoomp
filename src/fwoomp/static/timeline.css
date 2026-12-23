@@ -1,0 +1,448 @@
+﻿main {
+  grid-template-columns: clamp(235px, 20vw, 300px) minmax(500px, 1fr) clamp(218px, 18vw, 275px);
+}
+#editor {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  --head: 204px;
+  --row: 80px;
+}
+#transport,
+#editbar,
+#readout {
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  gap: 6px;
+  flex: none;
+}
+#transport {
+  height: 60px;
+  background: #191c21;
+}
+#editbar {
+  height: 45px;
+  border-block: 1px solid var(--line);
+  background: #16191d;
+}
+#editor button,
+#editor select {
+  padding: 5px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#transport button {
+  font-size: 15px;
+  height: 33px;
+  min-width: 32px;
+}
+#play {
+  min-width: 83px !important;
+}
+#clock {
+  letter-spacing: 0.3px;
+  margin-left: 7px;
+}
+#meter {
+  width: 92px;
+  background: #101217;
+  border-radius: 3px;
+}
+#editor button:disabled {
+  opacity: 0.32;
+}
+#viewport {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+  scrollbar-color: #414751 #15181b;
+}
+#sheet {
+  position: relative;
+  min-height: 100%;
+  isolation: isolate;
+}
+#scale {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  height: 48px;
+  background: #1c2026;
+  border-bottom: 1px solid #343840;
+}
+#layers,
+.strip {
+  position: sticky;
+  left: 0;
+  width: var(--head);
+  background: #191c21;
+  z-index: 5;
+  display: block;
+}
+#layers {
+  height: 47px;
+  padding: 4px 9px 3px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #363b43;
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  color: #b7bec7;
+  font-weight: 500;
+}
+#layers .meta {
+  font-size: 10px;
+  color: #8e97a4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+}
+#layers .masterRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#layers .mlabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--lime);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+#layers .masterDb {
+  font: 11px var(--mono);
+  color: #d6dce6;
+  margin-left: auto;
+  min-width: 46px;
+  text-align: right;
+  cursor: ns-resize;
+}
+#ticks {
+  position: absolute;
+  top: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+#editor .lane {
+  display: block;
+  position: relative;
+  height: var(--row);
+  background: #111419;
+  border-bottom: 1px solid #292f36;
+}
+#editor .lane:nth-child(even) {
+  background: #14171c;
+}
+#editor .lane.sel {
+  background: #1a2128;
+}
+#editor .lane .strip {
+  height: 100%;
+  padding: 5px 9px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  border-right: 1px solid #363b43;
+  cursor: pointer;
+}
+#editor .sel .strip {
+  background: #242934;
+}
+#editor .strip button {
+  padding: 2px 6px;
+  font: 11px var(--sans);
+  border-radius: 4px;
+}
+.strip .tools {
+  gap: 5px;
+  align-items: center;
+}
+.strip .name {
+  flex: none;
+  font-weight: 500;
+  font-size: 13px;
+}
+.strip small {
+  font: 11px var(--mono);
+  min-width: 46px;
+  text-align: right;
+  cursor: ns-resize;
+  color: #b6becb;
+  margin-left: auto;
+}
+.vknob {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  cursor: ns-resize;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  user-select: none;
+}
+.vknob.master {
+  width: 22px;
+  height: 22px;
+}
+.vknob svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+.vknob .k-bg {
+  fill: #14171d;
+  stroke: #373e49;
+  stroke-width: 1.4;
+  transition:
+    stroke 0.12s,
+    fill 0.12s;
+}
+.vknob .k-track {
+  fill: none;
+  stroke: #2d333d;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.vknob .k-arc {
+  fill: none;
+  stroke: var(--kc, var(--c));
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.vknob .k-zero {
+  fill: #6d7685;
+}
+.vknob .k-needle {
+  stroke: #eef2f7;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.vknob:hover .k-bg,
+.vknob.dragging .k-bg {
+  stroke: var(--kc, var(--c));
+  fill: #1d222b;
+}
+.vknob.dragging {
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--kc, var(--c)) 55%, transparent));
+}
+#editor .bed {
+  position: absolute;
+  left: var(--head);
+  right: 0;
+  inset-block: 0;
+  background-image: linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
+  overflow: hidden;
+  touch-action: none;
+}
+#editor .clip {
+  top: 5px;
+  height: calc(100% - 10px);
+  min-width: 4px;
+  background: color-mix(in srgb, var(--c) 17%, #12151a);
+  border-color: color-mix(in srgb, var(--c) 62%, #222);
+  border-radius: 4px;
+}
+#editor .clip.chosen {
+  border-color: var(--c);
+  box-shadow: 0 0 0 1px var(--c);
+  z-index: 2;
+  background: color-mix(in srgb, var(--c) 26%, #14171c);
+}
+#editor .clip canvas {
+  position: absolute;
+  top: 16px;
+  height: calc(100% - 16px);
+  pointer-events: none;
+}
+.caption {
+  height: 16px;
+  background: #0003;
+  font: 11px/16px var(--sans);
+  padding: 0 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.grip {
+  position: absolute;
+  top: 14px;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.grip:hover {
+  background: #ffffff50;
+}
+.in,
+.attack {
+  left: 0;
+}
+.out,
+.fade {
+  right: 0;
+}
+.knob {
+  position: absolute;
+  top: 1px;
+  width: 9px;
+  height: 10px;
+  background: var(--c);
+  cursor: ew-resize;
+  opacity: 0.75;
+  border-radius: 2px;
+}
+.knob:hover {
+  background: white;
+}
+.clip:not(.chosen):not(:hover) .knob {
+  opacity: 0.38;
+}
+.curveHandle {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: #12161d;
+  border: 2px solid #ffffffdd;
+  cursor: ns-resize;
+  z-index: 4;
+  box-shadow: 0 0 4px #000a;
+  transition:
+    transform 0.1s,
+    background 0.1s,
+    border-color 0.1s,
+    opacity 0.12s;
+  touch-action: none;
+}
+.curveHandle.fadeCurve {
+  margin: -5.5px -5.5px 0 0;
+}
+.curveHandle:hover,
+.curveHandle:active {
+  transform: scale(1.28);
+  background: var(--lime);
+  border-color: #152205;
+  box-shadow: 0 0 7px color-mix(in srgb, var(--lime) 70%, transparent);
+}
+.clip:not(.chosen):not(:hover) .curveHandle {
+  opacity: 0.55;
+}
+#editor .clip.tiny .curveHandle {
+  display: none;
+}
+#cursor {
+  z-index: 6;
+  background: #e6f5ca;
+  top: 47px;
+  box-shadow: 0 0 3px #0007;
+}
+#cursor:before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  width: 11px;
+  height: 9px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--lime);
+}
+#range {
+  position: absolute;
+  top: 48px;
+  bottom: 0;
+  pointer-events: none;
+  background: #b8deff13;
+  border-inline: 1px solid #b8deff72;
+  z-index: 4;
+}
+#readout {
+  height: 36px;
+  background: #191d22;
+  border-top: 1px solid #30343b;
+  font: 12px var(--mono);
+  color: #c3cbd6;
+}
+#height {
+  width: 70px;
+}
+#details {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+dialog {
+  background: #1b1f26;
+  color: #eceef3;
+  border: 1px solid #444b56;
+  border-radius: 13px;
+  padding: 24px;
+}
+dialog::backdrop {
+  background: #0009;
+}
+@media (max-width: 1190px) {
+  #meter,
+  #total {
+    display: none;
+  }
+  #editor {
+    --head: 184px;
+  }
+  #editor button,
+  #editor select {
+    padding: 5px;
+  }
+  #transport,
+  #editbar {
+    gap: 4px;
+    padding: 0 6px;
+  }
+  #left,
+  aside {
+    padding: 11px;
+  }
+}
+
+#overview {
+  width: 100%;
+  height: 30px;
+  background: #12151b;
+  flex: none;
+  cursor: crosshair;
+  touch-action: none;
+}
+#editor .clip.tiny .knob,
+#editor .clip.tiny .grip {
+  display: none;
+}
+#editor .clip.tiny {
+  min-width: 6px;
+}
+#editor .clip.tiny:hover {
+  box-shadow: 0 0 0 2px var(--c);
+}
+#items .row[draggable='true'] {
+  cursor: grab;
+}
+#clock {
+  cursor: pointer;
+}
+@media (max-width: 1220px) {
+  #editor #editbar button {
+    padding-inline: 5px;
+  }
+  #editbar {
+    gap: 3px;
+  }
+}

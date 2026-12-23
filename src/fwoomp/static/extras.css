@@ -1,0 +1,260 @@
+/* Export dialog, tutorial, import veil and brand details */
+header .logo {
+  display: block;
+  margin-right: 2px;
+}
+header strong {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+#note {
+  color: #cfd6e0;
+}
+dialog h2 {
+  margin: 0 0 14px;
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+.dlgBtns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+:is(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 7px 14px;
+  margin: 0;
+  font-size: 13px;
+}
+.keys dt {
+  font: 12px var(--mono);
+  color: var(--lime);
+  white-space: nowrap;
+}
+.keys dd {
+  margin: 0;
+}
+#help {
+  max-width: 640px;
+}
+#help p {
+  color: #aeb6c2;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 16px 0 0;
+}
+
+#exportDialog {
+  width: min(760px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+}
+#exportDialog [hidden] {
+  display: none !important;
+}
+#exportDialog small {
+  display: block;
+  line-height: 1.45;
+  margin-top: 8px;
+}
+.xEngines {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+#exportDialog .xEngines small {
+  margin: 0 0 0 8px;
+}
+.xGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.xGrid fieldset {
+  border: 1px solid #353b45;
+  border-radius: 9px;
+  padding: 6px 14px 14px;
+  margin: 0;
+  min-width: 0;
+}
+.xGrid legend {
+  color: #aeb6c2;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 5px;
+}
+.xGrid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+.xGrid label > input[type='number'] {
+  width: 82px;
+}
+.xGrid select {
+  max-width: 200px;
+  padding: 5px 7px;
+}
+.xGrid .xCheck {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.xCheck input {
+  accent-color: var(--lime);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+}
+#xAudition {
+  margin-top: 11px;
+  width: 100%;
+}
+.xWide {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.xWarn {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #3a2a16;
+  color: #ffd19a;
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+#xResult {
+  max-height: 170px;
+  overflow: auto;
+  margin-top: 12px;
+}
+.xFile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 2px;
+  border-bottom: 1px solid #2c3139;
+  font-size: 13px;
+}
+#exportDialog .xFile small {
+  margin: 0;
+  white-space: nowrap;
+  font: 11px var(--mono);
+}
+#exportDialog .xFile .xLimited {
+  color: #ffc07c;
+}
+
+#dropVeil {
+  position: fixed;
+  inset: 10px;
+  z-index: 9998;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border: 2px dashed var(--lime);
+  border-radius: 14px;
+  background: #101216b3;
+  color: var(--lime);
+  font-size: 18px;
+  font-weight: 600;
+}
+#dropVeil[hidden] {
+  display: none;
+}
+
+#tour {
+  position: fixed;
+  z-index: 9000;
+  width: 312px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f0f7e2;
+  color: #1a2310;
+  box-shadow: 0 14px 44px #000a;
+}
+#tour b {
+  display: block;
+  font-size: 16px;
+  margin: 3px 0 5px;
+}
+#tour p {
+  margin: 0 0 13px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+#tour .tourCount {
+  color: #55673a;
+  font-size: 12px;
+}
+#tour.done .tourCount {
+  color: #2d6b12;
+  font-weight: 700;
+}
+#tour button {
+  background: #dde8c8;
+  border-color: #c2d1a7;
+  color: #1a2310;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+#tour button.act {
+  background: #24331a;
+  color: #e6fbc4;
+  border-color: transparent;
+}
+#tour button:focus-visible {
+  outline-color: #24331a;
+}
+#tourRing {
+  position: fixed;
+  z-index: 8999;
+  pointer-events: none;
+  border: 2px solid var(--lime);
+  border-radius: 9px;
+  box-shadow: 0 0 0 4px #cdf68b30;
+}
+
+.keyForm {
+  padding: 12px 5px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.keyForm p {
+  margin: 0 0 10px;
+}
+.keyForm a {
+  color: var(--lime);
+}
+.keyForm input {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.remote .nc {
+  color: #ffc07c;
+}
+#editor .clip.missing {
+  min-width: 120px;
+  border-style: dashed;
+  border-color: #ff8268;
+  color: #ff8268;
+}
+
+#editor .eqParams select {
+  height: 27px;
+  padding: 2px 6px;
+}
